@@ -257,29 +257,29 @@ const WORDS = {
   title: 'merry christmas, mum and stuart',
   // splodge says these one after another, then waits for a window
   hello: [
-    { mood: 'hi',     title: 'hello, it’s splodge',        text: 'kyle asked me to come back for christmas.' },
-    { mood: 'friend', title: 'he made you both this',      text: 'to say thank you, for quite a lot of things.' },
-    { mood: 'hi',     title: 'every window is a thank you', text: 'tap one to light it up.' },
+    { mood: 'hi',     title: 'alright, it’s splodge',  text: 'kyle got me back for christmas.' },
+    { mood: 'friend', title: 'he made this for you both', text: 'it’s stuff he wanted to say thanks for.' },
+    { mood: 'hi',     title: 'tap the windows',        text: 'there’s six of them.' },
   ],
   // attic, three upstairs, two downstairs
   notes: [
-    { mood: 'friend', title: 'mum, you’re my best friend', text: 'you stuck by me through the really hard bits. i won’t forget it.' },
-    { mood: 'gym',    title: 'mum, you got me to the gym', text: 'all year, even when you felt rough or it was a right pain.' },
-    { mood: 'care',   title: 'stuart, you look after mum', text: 'and you do it really well. thank you.' },
-    { mood: 'joke',   title: 'stuart, you’re funny',       text: 'you tell some absolutely banging jokes.' },
-    { mood: 'fed',    title: 'mum, you keep me fed',       text: 'and you keep a roof over my head. thank you.' },
-    { mood: 'trip',   title: 'you two know how to live',   text: 'prague, kraków, and the pub every other day.' },
+    { mood: 'friend', title: 'mum',            text: 'you’ve been my best friend through some really rough times. thank you.' },
+    { mood: 'gym',    title: 'mum',            text: 'you’ve taken me to the gym all year, even when you felt rough or it was inconvenient.' },
+    { mood: 'care',   title: 'stuart',         text: 'you look after my mum very well. thanks for that.' },
+    { mood: 'joke',   title: 'stuart',         text: 'you tell some banging jokes.' },
+    { mood: 'fed',    title: 'mum',            text: 'thanks for keeping me fed and a roof over my head.' },
+    { mood: 'trip',   title: 'mum and stuart', text: 'prague, kraków, and the pub every other day.' },
   ],
-  door: ['not yet', 'light up all the windows first.'],
-  doorReady: ['they’re all lit', 'go on, knock on the door.'],
+  door: ['', 'do the windows first'],
+  doorReady: ['', 'that’s all of them. try the door'],
   // one per tap on splodge. after the last one, his secret comes out
-  purrs: ['purr.', 'left a bit', 'yes, there', 'don’t stop', 'i’ve missed this'],
+  purrs: ['purr', 'left a bit', 'yeah there', 'keep going', 'missed this'],
   secrets: {
-    splodge: ['the one and only', 'still the only family pet. the hamster doesn’t count.'],
-    chimney: ['was that the chimney?', 'no. that was stuart. absolutely monstrous.'],
-    hamster: ['about the hamster', 'yes, i ran through the kitchen with kyle’s one in my jaw. i’d do it again.'],
+    splodge: ['', 'i’m still the only family pet. hamster doesn’t count.'],
+    chimney: ['stuart!', 'absolutely monstrous.'],
+    hamster: ['', 'yeah, i did run through the kitchen with kyle’s hamster in my jaw.'],
   },
-  ending: ['thank you', 'for the gym, the dinners, the jokes and the roof over my head.', 'merry christmas, mum and stuart.', 'from kyle (and splodge)'],
+  ending: ['thank you', 'merry christmas mum and stuart', 'from kyle', 'and splodge'],
 };
 
 const $ = id => document.getElementById(id);
@@ -509,7 +509,7 @@ const tap = async i => {
   sfx.light(fresh ? seen.size : i);
   if (n.mood === 'joke') sfx.joke();
   wins[i].classList.add('on');
-  wins[i].setAttribute('aria-label', n.title);
+  wins[i].setAttribute('aria-label', `${n.title}, ${n.text}`);
   seen.add(i);
   root.style.setProperty('--p', seen.size / wins.length);
   act(n.mood);
