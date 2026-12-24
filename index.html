@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Merry Christmas Mum and Stuart</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17405c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@500;700;800&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#1c3247; --paper:#fffaf0; --coral:#ef6f53; --butter:#ffd166; --deep:#17405c;
+  --p:0;                                   /* 0 = dusk, 1 = night */
+  --hw:min(92vw,400px,50vh);               /* house width */
+  --cw:calc(var(--hw)*.37);                /* Splodge's width */
+  --base:max(5%,42px);                     /* where the house stands */
+  --roof:calc(var(--base) + var(--hw)*.876); /* where he sits */
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--deep);color:var(--ink);font:500 19px/1.35 Grandstander,"Chalkboard SE","Segoe Print",sans-serif;overflow-x:hidden}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--butter);outline-offset:4px;border-radius:12px}
+svg{display:block;overflow:visible}
+[hidden]{display:none!important}
+
+#world{position:relative;height:100%;min-height:560px;overflow:hidden}
+#world>*{position:absolute}
+#stage{inset:0;width:min(100%,520px);margin-inline:auto;pointer-events:none}
+#stage>*{position:absolute;pointer-events:auto}
+#stage>:is(#hello,#hint,#say,#end,#house){pointer-events:none}
+
+/* sky */
+.sky{inset:0;background:linear-gradient(#17405c 0%,#3d7f8f 38%,#f6c79b 72%)}
+.night{inset:0;background:linear-gradient(#0c1838 0%,#1d3566 55%,#4a5c94 80%);opacity:var(--p);transition:opacity 1.6s}
+.stars{inset:0;opacity:var(--p);transition:opacity 1.6s}
+.stars i{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff6d8;animation:twinkle 3s infinite alternate}
+.moon{left:50%;bottom:calc(var(--roof) - var(--cw)*.16);width:calc(var(--cw)*1.42);aspect-ratio:1;border-radius:50%;background:#ffe9b8;box-shadow:0 0 0 14px #ffe9b826;transform:translateX(-50%)}
+.hills{inset:auto 0 0;width:100%;height:44%;pointer-events:none}
+.hills g{opacity:var(--p);transition:opacity 1.6s}
+#snow{inset:0;transition:opacity 1s;z-index:5;overflow:hidden;pointer-events:none}
+#snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;animation:snow linear infinite}
+#mute{z-index:30;top:10px;left:10px;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:#0c183866;color:#fff}
+#mute svg{width:24px}
+#mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
+
+/* opening */
+#hello{left:16px;right:16px;top:10%;text-align:center;color:#fff;transition:opacity .5s,transform .5s;z-index:2}
+h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800;text-wrap:balance}
+#hint{left:0;right:0;bottom:15%;text-align:center;color:var(--ink);font-weight:700;font-size:20px;transition:opacity .4s}
+.env{left:50%;bottom:27%;width:min(280px,38vh);aspect-ratio:300/200;margin-left:calc(min(280px,38vh)/-2)}
+.env svg{width:100%;height:100%}
+#env{z-index:6;animation:wobble 3.2s infinite}
+#envBack{z-index:3}
+#flap{transform-origin:150px 50px;transition:transform .7s cubic-bezier(.2,.8,.4,1),opacity .3s .35s}
+.open #env{animation:none;pointer-events:none}
+.open #flap{transform:translate(70px,-190px) rotate(38deg);opacity:0}
+.open #hint{opacity:0}
+.open #hello{opacity:0;transform:translateY(-20px)}
+.out .env{transform:translateY(90vh) rotate(-14deg);transition:transform 1.1s cubic-bezier(.6,-.2,.8,.5)}
+
+/* the house */
+#house{z-index:2;left:50%;bottom:var(--base);width:var(--hw);aspect-ratio:360/340;margin-left:calc(var(--hw)/-2);transform:translateY(30%) scale(.7);transform-origin:50% 100%;opacity:0;transition:transform .9s cubic-bezier(.3,1.3,.5,1),opacity .3s}
+.out #house{transform:none;opacity:1}
+#house>*{position:absolute}
+#house>svg{inset:0;width:100%;height:100%;pointer-events:none}
+.out #house button{pointer-events:auto}
+.shade{opacity:calc(var(--p)*.42);transition:opacity 1.6s}
+.bulb{opacity:calc(.75 + var(--p)*.25);transition:opacity 1s}
+.bulb circle{animation:glint 1.1s infinite alternate}
+.win{width:16.6%;aspect-ratio:60/54;transform:translate(-50%,-50%)}
+.win::before{content:"";position:absolute;inset:-7px}
+.win svg{width:100%;height:100%}
+.win .glow,.win .lit{opacity:0;transition:opacity .6s}
+.win .toy{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .5s .15s cubic-bezier(.3,1.8,.5,1)}
+.win.on .glow,.win.on .lit{opacity:1}
+.win.on .toy{transform:none}
+.win .tease{opacity:0;animation:tease 3s infinite}
+.win.on .tease{display:none}
+#door{left:50%;top:69.5%;width:17.8%;height:26.6%;transform:translateX(-50%)}
+#door svg{width:100%;height:100%}
+#leaf{transform-origin:4px 0;transition:transform .9s cubic-bezier(.4,0,.2,1)}
+.enter #leaf{transform:scaleX(.18) skewY(8deg)}
+#door .halo{opacity:0;transition:opacity .8s}
+.ready #door .halo,.enter #door .halo{opacity:1}
+.ready #door svg{animation:knock 2s infinite}
+#door em{position:absolute;left:50%;bottom:-32px;transform:translateX(-50%) scale(0);padding:7px 14px 4px;border-radius:14px;background:var(--butter);font-style:normal;font-weight:700;font-size:17px;line-height:1.1;white-space:nowrap;transition:transform .5s .3s cubic-bezier(.3,1.6,.5,1)}
+.ready #door em{transform:translateX(-50%)}
+.enter #door em{display:none}
+#chim{left:73%;top:-8%;width:13%;height:24%}
+#chim svg{width:100%;height:100%}
+.smoke{animation:smoke 4s linear infinite;transform-box:fill-box;transform-origin:center}
+.pong{position:absolute;left:50%;top:0;width:150%;margin-left:-75%;pointer-events:none}
+
+/* the hamster */
+#ham{z-index:6;left:5%;bottom:1.5%;width:56px;transform:translateY(20px) scale(0);transition:transform .6s 1s cubic-bezier(.3,1.5,.5,1)}
+.out #ham{transform:none}
+#ham svg{width:100%}
+#ham .peek{animation:peek 5s infinite;transition:opacity .2s}
+#ham.gone .peek{opacity:0;animation:none}
+
+/* Splodge */
+#cat{z-index:4;left:50%;bottom:var(--roof);width:var(--cw);margin-left:calc(var(--cw)/-2);opacity:0;transform:translateY(30%) scale(.6);transform-origin:50% 100%;transition:transform .9s cubic-bezier(.3,1.35,.5,1),opacity .25s}
+.open #cat{opacity:1;transform:none;transition-delay:.45s}
+.out #cat{transition-delay:0s}
+#puss{width:100%;transform-origin:50% 100%}
+#puss .body{transform-origin:100px 214px;animation:breathe 2.6s ease-in-out infinite alternate}
+#puss .tail{transform-origin:142px 200px;animation:swish 2.4s ease-in-out infinite alternate}
+#puss .lids{transform-origin:100px 80px;animation:blink 4.6s infinite}
+#puss .look{transition:transform .25s}
+#puss .m,#puss .arm{display:none}
+#puss .arm{transform-origin:142px 148px}
+#puss[data-mood=hi] .m-hi,#puss[data-mood=gym] .m-gym,#puss[data-mood=friend] .m-friend,#puss[data-mood=fed] .m-fed,#puss[data-mood=joke] .m-joke,#puss[data-mood=care] .m-care,
+#puss[data-mood=trip] .m-trip,#puss[data-mood=purr] .m-purr,#puss[data-mood=pong] .m-pong,#puss[data-mood=ham] .m-ham,#puss[data-mood=win] .m-win{display:block}
+#puss:is([data-mood=hi],[data-mood=gym],[data-mood=trip],[data-mood=win]) .arm{display:block}
+#puss[data-mood=hi] .arm{animation:wave .6s ease-in-out infinite alternate}
+#puss[data-mood=gym] .arm{animation:lift .8s ease-in-out infinite alternate}
+#puss[data-mood=trip] .arm{animation:cheers 1.2s ease-in-out infinite alternate}
+#puss[data-mood=win] .arm{animation:wave .4s ease-in-out infinite alternate}
+#puss[data-mood=joke]{animation:giggle .22s linear infinite alternate}
+#puss[data-mood=purr]{animation:purr .12s linear infinite alternate}
+#puss[data-mood=win]{animation:dance .5s ease-in-out infinite alternate}
+.beat{transform-box:fill-box;transform-origin:center;animation:beat 1s ease-in-out infinite alternate}
+.steam{animation:steam 2.4s ease-in-out infinite}
+.dangle{transform-origin:100px 108px;animation:dangle .16s linear infinite alternate}
+
+/* what Splodge says */
+#say{z-index:7;left:20px;right:20px;bottom:calc(var(--roof) + var(--cw)*1.13 + 20px);margin:0 auto;width:fit-content;max-width:350px;padding:16px 20px 13px;background:var(--paper);border-radius:24px;text-align:center;text-wrap:balance;opacity:0;transform:translateY(12px) scale(.94);transition:opacity .25s,transform .4s cubic-bezier(.3,1.5,.5,1)}
+#say.on{opacity:1;transform:none}
+#say b{display:block;font-weight:800;font-size:25px;line-height:1.15;margin-bottom:4px}
+#say b:empty{display:none}
+#say::after{content:"";position:absolute;left:50%;bottom:-13px;width:28px;height:15px;margin-left:-14px;background:var(--paper);clip-path:polygon(0 0,100% 0,50% 100%)}
+
+/* ending */
+#end{z-index:8;left:20px;right:20px;bottom:calc(var(--roof) + var(--cw)*1.13 + 18px);text-align:center;color:#fff;text-wrap:balance;text-shadow:0 0 3px #0c1838,0 0 10px #0c1838,0 0 10px #0c1838}
+#end h2{margin:0 0 8px;font-size:clamp(46px,14vw,64px);line-height:1;font-weight:800;color:var(--butter);animation:pop .7s cubic-bezier(.3,1.6,.5,1) both}
+#end p{margin:0 auto 8px;max-width:330px;animation:rise .6s .5s both}
+#end p+p{animation-delay:1.3s}
+#end p:last-child{animation-delay:2.1s;font-weight:700}
+#again{z-index:8;left:50%;bottom:max(5px,.6%);transform:translateX(-50%);min-height:44px;padding:9px 20px 5px;border-radius:22px;background:var(--coral);color:#2a0f08;font-size:17px;font-weight:700;line-height:1.2;white-space:nowrap}
+#again small{display:block;font-size:14px;font-weight:500}
+.petal{z-index:5;top:-30px;width:14px;height:20px;border-radius:80% 10% 80% 30%;pointer-events:none;animation:fall linear 3 both}
+
+@keyframes twinkle{to{opacity:.25}}
+@keyframes wobble{0%,70%,100%{transform:none}76%{transform:rotate(-3deg) scale(1.02)}82%{transform:rotate(3deg) scale(1.02)}88%{transform:rotate(-2deg)}94%{transform:rotate(1deg)}}
+@keyframes tease{0%,60%,100%{opacity:0}80%{opacity:.5}}
+@keyframes knock{0%,60%,100%{transform:none}66%,78%{transform:scale(1.05)}72%,84%{transform:scale(.99)}}
+@keyframes smoke{0%{opacity:0;transform:translate(0,14px) scale(.4)}25%{opacity:.75}100%{opacity:0;transform:translate(16px,-46px) scale(1.5)}}
+@keyframes peek{0%,50%,100%{transform:translateY(16px)}60%,90%{transform:none}}
+@keyframes breathe{from{transform:none}to{transform:scale(1.015,.985)}}
+@keyframes swish{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+@keyframes wave{from{transform:rotate(-14deg)}to{transform:rotate(16deg)}}
+@keyframes lift{from{transform:rotate(26deg)}to{transform:rotate(-16deg)}}
+@keyframes cheers{from{transform:rotate(8deg)}to{transform:rotate(-6deg)}}
+@keyframes giggle{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
+@keyframes purr{from{transform:translateX(-.6px)}to{transform:translateX(.6px)}}
+@keyframes dance{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-6px)}}
+@keyframes dangle{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+@keyframes beat{to{transform:scale(1.12)}}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}50%{opacity:1}100%{opacity:0;transform:translateY(-8px)}}
+@keyframes glint{to{opacity:.55}}
+@keyframes snow{to{transform:translate(var(--dx),calc(100vh + 30px))}}
+@keyframes pop{from{transform:scale(0) rotate(-8deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(540deg)}}
+@media(max-height:700px){:root{--hw:min(92vw,43vh)}#say{font-size:17px;padding:12px 14px 9px}#say b{font-size:22px;margin-bottom:2px}#end{font-size:17px}#end h2{font-size:42px;margin-bottom:4px}#end p{margin-bottom:3px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}.petal{display:none}.win .tease{opacity:.3}}
+</style>
+</head>
+<body>
+<main id="world">
+  <div class="sky"></div>
+  <div class="night"></div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+  <div class="moon" aria-hidden="true"></div>
+  <svg class="hills" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 120C140 40 260 50 380 110S640 150 760 80s180-40 240 0v320H0Z" fill="#8fb8cd"/>
+    <path d="M0 180C180 90 330 120 500 160s330 40 500-30v270H0Z" fill="#c3dde9"/>
+    <path d="M0 250c220-70 420-60 600-20s300 30 400-10v180H0Z" fill="#eef6fa"/>
+    <g><path d="M0 120C140 40 260 50 380 110S640 150 760 80s180-40 240 0v320H0Z" fill="#5674ad"/>
+    <path d="M0 180C180 90 330 120 500 160s330 40 500-30v270H0Z" fill="#7f9acb"/>
+    <path d="M0 250c220-70 420-60 600-20s300 30 400-10v180H0Z" fill="#a9bfe2"/></g>
+  </svg>
+  <div id="snow" aria-hidden="true"></div>
+
+  <div id="stage">
+    <header id="hello"><h1 id="to"></h1></header>
+    <p id="hint" style="margin:0">tap to open</p>
+
+    <div class="env" id="envBack" aria-hidden="true"><svg viewBox="0 0 300 200"><rect x="22" y="44" width="256" height="154" rx="10" fill="#1b4d3e"/></svg></div>
+
+    <div id="house">
+      <button id="chim" tabindex="-1" aria-label="The chimney"><svg viewBox="0 0 47 82" aria-hidden="true">
+        <g fill="#fff"><circle class="smoke" cx="22" cy="0" r="9"/><circle class="smoke" cx="24" cy="0" r="8" style="animation-delay:-1.3s"/><circle class="smoke" cx="22" cy="0" r="10" style="animation-delay:-2.6s"/></g>
+        <path d="M6 14h35v68H6z" fill="#a8553f"/><path d="M28 14h13v68H28z" fill="#8a4233"/><path d="M6 32h22M12 48h16M6 64h22" stroke="#8a4233" stroke-width="3"/>
+        <path d="M2 16q0-10 10-10h23q10 0 10 10 0 6-6 6-5 0-8-3-5 6-11 1-6 5-12 0-6 4-6-4Z" fill="#fffaf0"/></svg></button>
+      <svg viewBox="0 0 360 340" aria-hidden="true">
+        <path d="M-14 334q50-22 100-14 90-12 180 0 60-8 108 14-60 16-194 16T-14 334Z" fill="#fff" opacity=".75"/>
+        <path d="M32 138h296v188H32z" fill="#d99a6c"/><path d="M228 138h100v188H228z" fill="#c5845a"/>
+        <path d="M46 176h22M40 226h26M294 222h24M118 226h22M220 230h22M122 156h18M224 300h18M118 304h20M40 306h20M300 312h18" stroke="#b9764f" stroke-width="5" stroke-linecap="round"/>
+        <path d="M8 140 76 26H284L352 140Z" fill="#8e3b36"/><path d="M236 26h48l68 114h-84Z" fill="#742d2b"/>
+        <path d="M46 98h40M66 74h34M36 118h36M262 98h42M256 74h30M278 118h48" stroke="#742d2b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M134 128V84l46-36 46 36v44Z" fill="#d99a6c"/><path d="M204 66l22 18v44h-22z" fill="#c5845a"/>
+        <path class="shade" d="M8 140 76 26H284L352 140H328V326H32V140Z" fill="#0c1838"/>
+        <path d="M128 88 180 46l52 42" fill="none" stroke="#fffaf0" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M66 38Q70 16 86 16H274q16 0 20 22 2 12-12 10-12-2-18-6-12 14-28 2-8-8-20-6-14 2-36-2-22 4-34 2-12-2-20 6-14 12-28-2-6 6-18 6-14 2-12-10Z" fill="#fffaf0"/>
+        <path d="M10 140H350" stroke="#fffaf0" stroke-width="15" stroke-linecap="round"/>
+        <path d="M24 148q26 14 52 0q26 14 52 0q26 14 52 0q26 14 52 0q26 14 52 0q26 14 52 0" fill="none" stroke="#1c3247" stroke-width="2"/>
+        <g id="bulbs"></g>
+      </svg>
+      <button id="door" tabindex="-1" aria-label="The front door"><svg viewBox="0 0 64 90" aria-hidden="true">
+        <g class="halo" fill="#ffd166"><rect x="-14" y="-14" width="92" height="110" rx="24" opacity=".16"/><rect x="-7" y="-7" width="78" height="100" rx="16" opacity=".22"/></g>
+        <rect width="64" height="90" rx="5" fill="#fffaf0"/><path d="M5 5h54v85H5z" fill="#ffe08f"/><path d="M14 90l12-52h12l12 52Z" fill="#fff6d8"/>
+        <g id="leaf"><path d="M5 5h54v85H5z" fill="#2f7d62"/><path d="M42 5h17v85H42z" fill="#236350"/><rect x="13" y="58" width="38" height="24" rx="3" fill="#236350"/>
+          <circle cx="32" cy="32" r="13" fill="none" stroke="#7fbf6a" stroke-width="8"/><circle cx="21" cy="26" r="2.6" fill="#ff5f4e"/><circle cx="43" cy="27" r="2.6" fill="#ff5f4e"/><circle cx="24" cy="41" r="2.6" fill="#ff5f4e"/><circle cx="33" cy="19" r="2.6" fill="#ff5f4e"/>
+          <path d="M32 44l-9-5v11ZM32 44l9-5v11Z" fill="#d8433b"/><circle cx="52" cy="56" r="3" fill="#ffd166"/></g></svg><em>knock knock</em></button>
+    </div>
+
+    <button id="cat" aria-label="Splodge the cat" tabindex="-1"></button>
+
+    <button class="env" id="env" aria-label="Open the present">
+      <svg viewBox="0 0 300 200">
+        <path d="M20 54h260v134a12 12 0 0 1-12 12H32a12 12 0 0 1-12-12Z" fill="#2f7d62"/><path d="M212 54h68v134a12 12 0 0 1-12 12h-72q18-60 16-146Z" fill="#236350"/>
+        <g fill="#fff" opacity=".28"><circle cx="52" cy="92" r="5"/><circle cx="98" cy="82" r="4"/><circle cx="44" cy="150" r="4"/><circle cx="96" cy="176" r="5"/><circle cx="206" cy="86" r="5"/><circle cx="250" cy="104" r="4"/><circle cx="256" cy="168" r="5"/><circle cx="204" cy="180" r="4"/></g>
+        <path d="M132 54h36v146h-36z" fill="#ffd166"/><path d="M156 54h12v146h-12z" fill="#f0a94b"/>
+        <g transform="rotate(8 150 120)"><path d="M150 84v18" stroke="#8a5a3c" stroke-width="3"/><path d="M128 110l22-14 22 14v52a6 6 0 0 1-6 6h-32a6 6 0 0 1-6-6Z" fill="#fff1d6"/><circle cx="150" cy="107" r="3" fill="#8a5a3c"/>
+          <g fill="#2b2d3a"><ellipse cx="150" cy="148" rx="10" ry="8"/><circle cx="138" cy="136" r="4.5"/><circle cx="146" cy="129" r="4.5"/><circle cx="155" cy="129" r="4.5"/><circle cx="162" cy="136" r="4.5"/></g></g>
+        <g id="flap"><rect x="8" y="22" width="284" height="42" rx="9" fill="#3d9677"/><path d="M214 22h69a9 9 0 0 1 9 9v24a9 9 0 0 1-9 9h-72Z" fill="#2f7d62"/><path d="M130 22h40v42h-40z" fill="#ffd166"/><path d="M157 22h13v42h-13z" fill="#f0a94b"/>
+          <path d="M150 20C120-34 66-30 72-4c4 20 46 26 78 24ZM150 20c30-54 84-50 78-24-4 20-46 26-78 24Z" fill="#ffd166"/><path d="M150 20C130-8 98-20 94-6c-2 12 30 24 56 26ZM150 20c20-28 52-40 56-26 2 12-30 24-56 26Z" fill="#f0a94b"/><rect x="135" y="4" width="30" height="24" rx="10" fill="#ffe08f"/></g>
+      </svg>
+    </button>
+
+    <button id="ham" tabindex="-1" aria-label="A hamster in the snow"><svg viewBox="0 0 60 50" aria-hidden="true">
+      <g class="peek"><circle cx="17" cy="14" r="6" fill="#d98f4e"/><circle cx="43" cy="14" r="6" fill="#d98f4e"/><circle cx="17" cy="14" r="3" fill="#ffb3a1"/><circle cx="43" cy="14" r="3" fill="#ffb3a1"/>
+        <ellipse cx="30" cy="28" rx="20" ry="18" fill="#eeb06e"/><ellipse cx="30" cy="34" rx="12" ry="9" fill="#fffaf0"/><circle cx="22" cy="24" r="3" fill="#1c3247"/><circle cx="38" cy="24" r="3" fill="#1c3247"/><path d="M27.5 28h5L30 31Z" fill="#ef6f53"/></g>
+      <path d="M-4 50Q0 32 16 38q14-8 26 0 18-6 22 12Z" fill="#fffaf0"/></svg></button>
+
+    <div id="say" role="status"><b id="sayT"></b><span id="sayP"></span></div>
+    <section id="end" hidden aria-live="polite"><h2 id="endT"></h2><p id="end1"></p><p id="end2"></p><p id="end3"></p></section>
+    <button id="again" hidden>see it again<small id="found"></small></button>
+  </div>
+  <button id="mute" aria-pressed="false" aria-label="Mute sound"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M4 9v6h4l5 4V5L8 9Z" fill="currentColor"/><path class="waves" d="M16.5 9q2 3 0 6M19 6.5q4 5.5 0 11"/><path class="cross" d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+</main>
+
+<script>
+{
+/* ------------------------------------------------------------------
+   EDIT ME: everything Splodge says is in here.
+   Leave the mood names alone, they tell Splodge what to act out.
+------------------------------------------------------------------- */
+const WORDS = {
+  title: 'merry christmas, mum and stuart',
+  // splodge says these one after another, then waits for a window
+  hello: [
+    { mood: 'hi',     title: 'hello, it’s splodge',        text: 'kyle asked me to come back for christmas.' },
+    { mood: 'friend', title: 'he made you both this',      text: 'to say thank you, for quite a lot of things.' },
+    { mood: 'hi',     title: 'every window is a thank you', text: 'tap one to light it up.' },
+  ],
+  // attic, three upstairs, two downstairs
+  notes: [
+    { mood: 'friend', title: 'mum, you’re my best friend', text: 'you stuck by me through the really hard bits. i won’t forget it.' },
+    { mood: 'gym',    title: 'mum, you got me to the gym', text: 'all year, even when you felt rough or it was a right pain.' },
+    { mood: 'care',   title: 'stuart, you look after mum', text: 'and you do it really well. thank you.' },
+    { mood: 'joke',   title: 'stuart, you’re funny',       text: 'you tell some absolutely banging jokes.' },
+    { mood: 'fed',    title: 'mum, you keep me fed',       text: 'and you keep a roof over my head. thank you.' },
+    { mood: 'trip',   title: 'you two know how to live',   text: 'prague, kraków, and the pub every other day.' },
+  ],
+  door: ['not yet', 'light up all the windows first.'],
+  doorReady: ['they’re all lit', 'go on, knock on the door.'],
+  // one per tap on splodge. after the last one, his secret comes out
+  purrs: ['purr.', 'left a bit', 'yes, there', 'don’t stop', 'i’ve missed this'],
+  secrets: {
+    splodge: ['the one and only', 'still the only family pet. the hamster doesn’t count.'],
+    chimney: ['was that the chimney?', 'no. that was stuart. absolutely monstrous.'],
+    hamster: ['about the hamster', 'yes, i ran through the kitchen with kyle’s one in my jaw. i’d do it again.'],
+  },
+  ending: ['thank you', 'for the gym, the dinners, the jokes and the roof over my head.', 'merry christmas, mum and stuart.', 'from kyle (and splodge)'],
+};
+
+const $ = id => document.getElementById(id);
+const stage = $('stage'), root = document.documentElement;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- drawing Splodge ---------- */
+const HEART = 'M0 22C-40-4-28-30-12-28-5-28-1-22 0-17 1-22 5-28 12-28 28-30 40-4 0 22Z';
+const FUR = '#2b2d3a', DARK = '#1e202b', WHITE = '#fffaf0';
+const mood = (names, art) => `<g class="m ${names.split(' ').map(n => 'm-' + n).join(' ')}">${art}</g>`;
+const face = (d, c = '#c9ec8f') => `<path d="${d}" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round"/>`;
+const eyes = '<g class="look"><g class="lids"><ellipse cx="74" cy="80" rx="13" ry="14" fill="#c9ec8f"/><ellipse cx="126" cy="80" rx="13" ry="14" fill="#c9ec8f"/><ellipse cx="75" cy="80" rx="7" ry="11" fill="#1c1d26"/><ellipse cx="125" cy="80" rx="7" ry="11" fill="#1c1d26"/><circle cx="78" cy="75" r="3.4" fill="#fff"/><circle cx="128" cy="75" r="3.4" fill="#fff"/></g></g>';
+const happy = face('M61 84q13-17 26 0M113 84q13-17 26 0');
+const mouth = '<path d="M100 105q-2 9-12 8M100 105q2 9 12 8" fill="none" stroke="#1c3247" stroke-width="3.6" stroke-linecap="round"/>';
+const laugh = '<path d="M86 106h28c0 20-28 20-28 0Z" fill="#1c3247"/><path d="M92 116c5-5 11-5 16 0-4 5-12 5-16 0Z" fill="#ef6f53"/>';
+const smallHeart = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="beat" d="${HEART}" fill="${c}"/></g>`;
+$('cat').innerHTML = `<svg id="puss" data-mood="hi" viewBox="0 0 200 220" aria-hidden="true">
+  <g class="tail"><path d="M142 202C190 208 204 168 184 138" fill="none" stroke="${DARK}" stroke-width="19" stroke-linecap="round"/><path d="M190 152Q189 145 184 138" fill="none" stroke="${WHITE}" stroke-width="19" stroke-linecap="round"/></g>
+  <g class="body">
+    <path d="M100 98C56 98 42 152 44 214H156C158 152 144 98 100 98Z" fill="${FUR}"/><path d="M118 100c30 10 40 58 38 114h-34q14-58-4-114Z" fill="${DARK}"/>
+    <path d="M100 118c-26 0-32 26-25 48 6 18 44 18 50 0 7-22 1-48-25-48Z" fill="${WHITE}"/>
+    <path d="M62 214v-30M138 214v-30" stroke="${DARK}" stroke-width="3" stroke-linecap="round"/>
+    <ellipse cx="80" cy="208" rx="20" ry="11" fill="${WHITE}"/><ellipse cx="120" cy="208" rx="20" ry="11" fill="${WHITE}"/><path d="M74 207v7M86 207v7M114 207v7M126 207v7" stroke="#c3dcea" stroke-width="3" stroke-linecap="round"/>
+    <path d="M48 72 44 20q0-6 6-3l38 24ZM152 72l4-52q0-6-6-3l-38 24Z" fill="${FUR}"/><path d="M57 56 54 32l20 13ZM143 56l3-24-20 13Z" fill="#ef9f98"/>
+    <ellipse cx="100" cy="80" rx="58" ry="46" fill="${FUR}"/><path d="M128 40c42 14 40 66-4 82q28-38 4-82Z" fill="${DARK}"/>
+    <path d="M100 66c-5 16-28 20-28 38 0 13 14 19 28 19s28-6 28-19c0-18-23-22-28-38Z" fill="${WHITE}"/>
+    <path d="M66 100 40 95M66 107l-25 3M134 100l26-5M134 107l25 3" stroke="#c3dcea" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M92 94h16q2 0 0 3l-8 8-8-8q-2-3 0-3Z" fill="#ef8f8a"/>
+    ${mood('hi gym trip', eyes + mouth)}
+    ${mood('friend care', happy + mouth)}
+    ${mood('fed', happy + mouth + '<path d="M108 111q9 10 3 13-8 0-7-9Z" fill="#ef6f53"/>')}
+    ${mood('joke win', happy + laugh)}
+    ${mood('purr', face('M61 80q13 12 26 0M113 80q13 12 26 0') + mouth)}
+    ${mood('pong', face('M62 72l22 10-22 10M138 72l-22 10 22 10') + '<path d="M86 113q7-8 14 0t14 0" fill="none" stroke="#1c3247" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="60" cy="102" rx="9" ry="6" fill="#8fbf5a"/><ellipse cx="140" cy="102" rx="9" ry="6" fill="#8fbf5a"/>')}
+    ${mood('ham', eyes + '<g class="dangle"><ellipse cx="100" cy="126" rx="32" ry="19" fill="#eeb06e"/><ellipse cx="100" cy="133" rx="20" ry="10" fill="#fffaf0"/><circle cx="126" cy="108" r="6" fill="#d98f4e"/><circle cx="121" cy="121" r="3.4" fill="#1c3247"/><path d="M131 124h5l-2 4Z" fill="#ef6f53"/><path d="M84 143v9M98 145v9M114 143v9" stroke="#ef9f98" stroke-width="5" stroke-linecap="round"/><path d="M88 110l5 9 5-9M102 110l5 9 5-9" fill="#fff"/></g>')}
+    <g transform="translate(37 15) scale(.62)"><path d="M56 36C58 2 88-26 120-22c28 3 46 22 48 46-10-12-20-16-28-12q6 12 4 24Z" fill="#d8433b"/><path d="M120-22c28 3 46 22 48 46-10-12-20-16-28-12q6 12 4 24l-24-6q10-26 0-52Z" fill="#b5332e"/><path d="M52 41Q100 9 148 41" fill="none" stroke="${WHITE}" stroke-width="18" stroke-linecap="round"/><circle cx="166" cy="26" r="12" fill="${WHITE}"/></g>
+    ${mood('friend', smallHeart(100, 162, .95, '#ef6f53'))}
+    ${mood('care', smallHeart(86, 158, .6, '#ef6f53') + smallHeart(118, 166, .5, '#ff8fb0'))}
+    ${mood('fed', '<g class="steam" fill="none" stroke="#9cc3d6" stroke-width="4" stroke-linecap="round"><path d="M88 150q-6-7 0-13M112 150q6-7 0-13"/></g><path d="M66 170q34-24 68 0Z" fill="#a8693f"/><circle cx="84" cy="166" r="6" fill="#ff9a3d"/><circle cx="116" cy="166" r="6" fill="#8fbf5a"/><path d="M58 170h84q-2 32-26 32H84q-24 0-26-32Z" fill="#d8433b"/><path d="M118 170h24q-2 32-26 32h-10q14-10 12-32Z" fill="#b5332e"/>')}
+    <g class="arm"><path d="M140 152Q168 148 172 118" fill="none" stroke="${FUR}" stroke-width="22" stroke-linecap="round"/><circle cx="172" cy="114" r="12.5" fill="${WHITE}"/>
+      ${mood('gym', '<path d="M146 110h52" stroke="#8fa6b8" stroke-width="7" stroke-linecap="round"/><rect x="134" y="92" width="14" height="36" rx="6" fill="#ef6f53"/><rect x="196" y="92" width="14" height="36" rx="6" fill="#ef6f53"/><circle cx="172" cy="112" r="10" fill="' + WHITE + '"/>')}
+      ${mood('trip', '<path d="M190 82q16-2 15 12t-17 12" fill="none" stroke="#dbeaf2" stroke-width="6"/><path d="M156 74h34l-3 42h-28Z" fill="#f0a94b"/><path d="M178 74h12l-3 42h-11Z" fill="#dc9038"/><path d="M152 76q-2-12 10-11 4-9 14-5 12-4 14 6 8 4 2 11Z" fill="' + WHITE + '"/><circle cx="168" cy="114" r="10" fill="' + WHITE + '"/>')}
+    </g>
+  </g></svg>`;
+
+/* ---------- sound: all made here, no audio files ---------- */
+const store = (box, k, v) => { try { if (v === undefined) return box().getItem(k); box().setItem(k, v); } catch { return null; } };
+const local = () => localStorage, session = () => sessionStorage;
+let ac, master, muted = store(local, 'ms-muted') === '1';
+const hz = m => 440 * 2 ** ((m - 69) / 12);
+const note = (m, at = 0, len = .5, vol = .2, type = 'triangle', slideTo) => {
+  if (!ac) return;
+  const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(hz(m), t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(hz(slideTo), t + len);
+  g.gain.setValueAtTime(.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + .012);
+  g.gain.exponentialRampToValueAtTime(.0001, t + len);
+  o.connect(g).connect(master);
+  o.start(t); o.stop(t + len + .05);
+};
+const hiss = (at, len, vol, freq, type = 'highpass') => {
+  if (!ac) return;
+  const n = ac.sampleRate * len | 0, buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = type; f.frequency.value = freq; g.gain.value = vol;
+  s.connect(f).connect(g).connect(master); s.start(ac.currentTime + at);
+};
+const trump = () => { // stuart
+  if (!ac) return;
+  const t = ac.currentTime, o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+  o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 620; f.Q.value = 5;
+  g.gain.setValueAtTime(.0001, t);
+  for (let i = 0; i < 34; i++) {
+    const at = t + i * .042;
+    o.frequency.setValueAtTime(112 - i * 1.3 + Math.random() * 34, at);
+    g.gain.linearRampToValueAtTime(i % 2 ? .1 : .42 * (1 - i / 48), at + .02);
+  }
+  g.gain.linearRampToValueAtTime(.0001, t + 1.5);
+  o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 1.55);
+  hiss(0, 1.3, .12, 500, 'lowpass');
+};
+const SCALE = [72, 74, 77, 79, 81, 84];
+const sfx = {
+  open:   () => [65, 69, 72, 77].forEach((m, i) => note(m, i * .09, .6, .16)),
+  light:  n => { note(60, 0, .12, .16, 'sine', 84); note(SCALE[n], .08, .9, .2); note(SCALE[n] + 12, .16, .7, .07, 'sine'); },
+  joke:   () => { note(48, .5, .16, .4, 'sine', 40); note(43, .68, .2, .4, 'sine', 35); hiss(.95, .8, .16, 6000); },
+  purr:   () => { for (let i = 0; i < 18; i++) note(i > 8 ? 38 : 40, i * .055, .05, .3, 'triangle'); },
+  secret: () => [77, 81, 84, 88, 89].forEach((m, i) => note(m, .1 + i * .07, .5, .13, 'sine')),
+  run:    () => { for (let i = 0; i < 14; i++) note(60 + i % 2 * 5, i * .12, .07, .16, 'triangle'); note(96, .5, .15, .06, 'sine', 101); note(96, 1, .15, .06, 'sine', 101); },
+  knock:  () => [0, .2, .4].forEach(t => note(47, t, .1, .4, 'triangle', 41)),
+  win:    () => { // the carol waits while jingle bells plays
+    step = 0; if (ac) next = ac.currentTime + 6;
+    [[81,0],[81,1],[81,2],[81,4],[81,5],[81,6],[81,8],[84,9],[77,10],[79,11.5],[81,12]].forEach(([m, t]) => { note(m, .5 + t * .2, .5, .17); note(m + 12, .5 + t * .2, .25, .05, 'sine'); });
+    [53, 60, 65, 69].forEach(m => note(m, 2.9, 2.4, .09));
+  },
+};
+/* We Wish You a Merry Christmas on a music box: [note, length], six steps to a bar */
+const TUNE = [];
+for (const [m, n] of [
+  [77,2],[77,1],[79,1],[77,1],[76,1], [74,2],[74,2],[74,2], [79,2],[79,1],[81,1],[79,1],[77,1], [76,2],[72,2],[72,2],
+  [81,2],[81,1],[82,1],[81,1],[79,1], [77,2],[74,2],[72,1],[72,1], [74,2],[79,2],[76,2], [77,4],[72,2],
+  [77,2],[77,2],[77,2], [76,4],[76,2], [77,2],[76,2],[74,2], [72,4],[79,2],
+  [81,2],[79,2],[77,2], [84,2],[72,2],[72,1],[72,1], [74,2],[79,2],[76,2], [77,4],[72,2],
+]) TUNE.push(m, ...Array(n - 1).fill(0));
+const I = [53, 60, 65, 69], II = [55, 59, 62, 67], III = [45, 57, 61, 64], IV = [46, 58, 62, 65], V = [48, 58, 64, 67], VI = [50, 57, 62, 65];
+const CHORDS = [I, IV, II, V, III, VI, V, I, I, V, II, V, I, I, V, I];
+let step = 0, next = 0;
+const startSound = () => {
+  if (ac) return;
+  try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  ac.resume();
+  master = ac.createGain();
+  master.gain.value = muted ? 0 : .95;
+  master.connect(ac.destination);
+  next = ac.currentTime + 1.4;
+  setInterval(() => {
+    if (next < ac.currentTime) next = ac.currentTime + .05;
+    for (; next < ac.currentTime + .5; next += .23, step++) {
+      const at = next - ac.currentTime, i = step % TUNE.length, c = CHORDS[i / 6 | 0];
+      if (TUNE[i]) note(TUNE[i], at, 1.3, .06);
+      note(c[[0, 1, 2, 3, 2, 1][i % 6]], at, 1, i % 6 ? .024 : .06, 'sine');
+    }
+  }, 150);
+};
+const showMute = () => { $('mute').setAttribute('aria-pressed', muted); };
+showMute();
+$('mute').onclick = () => {
+  muted = !muted;
+  store(local, 'ms-muted', muted ? '1' : '0');
+  if (ac) master.gain.setTargetAtTime(muted ? 0 : .95, ac.currentTime, .03);
+  showMute();
+};
+document.addEventListener('visibilitychange', () => ac && (document.hidden ? ac.suspend() : ac.resume()));
+
+/* ---------- windows ---------- */
+const heart = (c, x = 0, k = .3, y = 1) => `<path d="${HEART}" fill="${c}" transform="translate(${x} ${y}) scale(${k})"/>`;
+const PANES = [ // left %, top % of the house, what's inside
+  [50, 30.2, heart('#d8433b', 0, .5, 2)],
+  [23.3, 54.4, '<path d="M-14 0h28" stroke="#5d7386" stroke-width="5"/><rect x="-18" y="-10" width="7" height="20" rx="3" fill="#d8433b"/><rect x="11" y="-10" width="7" height="20" rx="3" fill="#d8433b"/>'],
+  [50, 54.4, heart('#d8433b', -7, .34, -1) + heart('#ff7fa8', 8, .3, 5)],
+  [76.7, 54.4, '<path d="M-13-12h26a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H0l-8 7V8h-5a5 5 0 0 1-5-5V-7a5 5 0 0 1 5-5Z" fill="#fffaf0"/><path d="M-8-5q3-4 6 0M3-5q3-4 6 0" fill="none" stroke="#1c3247" stroke-width="2.4" stroke-linecap="round"/><path d="M-6-1H7Q6 6 .5 6T-6-1Z" fill="#d8433b"/>'],
+  [23.3, 80.5, '<path d="M-7-8q-4-4 0-8M4-8q-4-4 0-8" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round"/><path d="M-13 1Q0-13 13 1Z" fill="#a8693f"/><path d="M-17 1h34q-1 13-11 13H-6Q-16 14-17 1Z" fill="#3a86c8"/>'],
+  [76.7, 80.5, ['-9', '9'].map((x, i) => `<g transform="translate(${x} 1) rotate(${i ? -10 : 10})"><path d="M-6-8H6L5 12H-5Z" fill="#c9762b"/><path d="M-7.500-7q0-6 5-5 3-4 6 0 5-1 4 5Z" fill="#fffaf0"/></g>`).join('')],
+];
+const wins = PANES.map(([x, y, toy], i) => {
+  const b = document.createElement('button');
+  b.className = 'win';
+  b.tabIndex = -1;
+  b.setAttribute('aria-label', `Window ${i + 1} of ${PANES.length}`);
+  b.style.cssText = `left:${x}%;top:${y}%`;
+  b.innerHTML = `<svg viewBox="0 0 60 54" aria-hidden="true">
+    <g class="glow" fill="#ffd166"><rect x="-13" y="-13" width="86" height="80" rx="24" opacity=".16"/><rect x="-6" y="-6" width="72" height="66" rx="14" opacity=".24"/></g>
+    <rect width="60" height="54" rx="6" fill="#fffaf0"/><rect x="5" y="5" width="50" height="44" rx="3" fill="#31456b"/><path d="M10 26 28 8M10 36 38 8" stroke="#4d6592" stroke-width="4" stroke-linecap="round"/>
+    <rect class="tease" x="5" y="5" width="50" height="44" rx="3" fill="#ffd166" style="animation-delay:-${i * .5}s"/>
+    <path d="M30 5v44M5 27h50" stroke="#fffaf0" stroke-width="4"/>
+    <g class="lit"><rect x="5" y="5" width="50" height="44" rx="3" fill="#ffd166"/><path d="M5 5h13q-1 20-13 26ZM55 5H42q1 20 13 26Z" fill="#fff0c4"/><g transform="translate(30 27)"><g class="toy">${toy}</g></g></g>
+    <path d="M-3 51q8-7 16-3 9-5 17 0 9-5 17 0 9-4 16 3 1 7-6 7H3q-7 0-6-7Z" fill="#fffaf0"/></svg>`;
+  b.onclick = () => tap(i);
+  $('house').append(b);
+  return b;
+});
+$('bulbs').innerHTML = Array.from({ length: 13 }, (_, i) => {
+  return `<g class="bulb"><circle cx="${24 + i * 26}" cy="${i % 2 ? 159 : 152}" r="5.5" fill="${['#ff6f5e', '#ffd166', '#7fd6ff', '#9bdc7c'][i % 4]}" style="animation-delay:-${i * .37}s"/></g>`;
+}).join('');
+
+/* ---------- stars ---------- */
+const rnd = (i, k) => Math.abs(Math.sin((i + 1) * k) * 43758.5453) % 1;
+$('stars').innerHTML = Array.from({ length: 46 }, (_, i) =>
+  `<i style="left:${rnd(i, 12.9898) * 100}%;top:${rnd(i, 78.233) * 56}%;scale:${.5 + (i % 4) * .25};animation-delay:-${i % 7 * .6}s"></i>`).join('');
+
+/* ---------- snow ---------- */
+$('snow').innerHTML = Array.from({ length: 42 }, (_, i) =>
+  `<i style="left:${rnd(i, 45.164) * 100}%;scale:${.5 + rnd(i, 7.31) * .8};--dx:${rnd(i, 3.77) * 80 - 40}px;animation-duration:${8 + rnd(i, 9.13) * 9}s;animation-delay:-${rnd(i, 5.21) * 17}s"></i>`).join('');
+
+/* ---------- the story ---------- */
+const cat = $('cat'), puss = $('puss'), say = $('say'), ham = $('ham');
+const seen = new Set();
+let turn = 0, purrs = 0, ready = false, over = false;
+
+const act = name => { puss.dataset.mood = name; };
+const speak = async (title, text) => {
+  const mine = ++turn;
+  say.classList.remove('on');
+  await wait(180);
+  if (mine !== turn || over) return;
+  $('sayT').textContent = title;
+  $('sayP').textContent = text;
+  say.classList.add('on');
+};
+
+let nextLine = null; // tapping splodge during the intro skips ahead
+const intro = async () => {
+  for (const [k, line] of WORDS.hello.entries()) {
+    act(line.mood);
+    speak(line.title, line.text);
+    const mine = turn;
+    if (k === WORDS.hello.length - 1) return;
+    await Promise.race([wait(3800), new Promise(r => nextLine = r)]);
+    nextLine = null;
+    if (mine !== turn || over) return;
+  }
+};
+
+const open = async () => {
+  if (stage.classList.contains('open')) return;
+  stage.classList.add('open');
+  startSound();
+  sfx.open();
+  $('env').tabIndex = -1;
+  await wait(1250);
+  stage.classList.add('out');
+  await wait(900);
+  $('env').hidden = $('envBack').hidden = $('hello').hidden = $('hint').hidden = true;
+  [cat, ham, $('chim'), $('door'), ...wins].forEach(e => e.tabIndex = 0);
+  ready = true;
+  intro();
+};
+
+const tap = async i => {
+  if (!ready || over) return;
+  nextLine = null;
+  const n = WORDS.notes[i], fresh = !seen.has(i);
+  sfx.light(fresh ? seen.size : i);
+  if (n.mood === 'joke') sfx.joke();
+  wins[i].classList.add('on');
+  wins[i].setAttribute('aria-label', n.title);
+  seen.add(i);
+  root.style.setProperty('--p', seen.size / wins.length);
+  act(n.mood);
+  speak(n.title, n.text);
+  if (fresh && seen.size === wins.length) {
+    const mine = turn;
+    await wait(4200);
+    $('house').classList.add('ready');
+    if (mine === turn && !over) { act('hi'); speak(...WORDS.doorReady); }
+  }
+};
+
+$('door').onclick = async () => {
+  if (!ready || over) return;
+  nextLine = null;
+  sfx.knock();
+  if (!$('house').classList.contains('ready')) {
+    if (seen.size < wins.length) { act('hi'); speak(...WORDS.door); }
+    return;
+  }
+  over = true; turn++;
+  say.classList.remove('on');
+  await wait(650);
+  $('house').classList.replace('ready', 'enter');
+  await wait(700);
+  finish();
+};
+
+const finish = async () => {
+  sfx.win();
+  $('snow').style.opacity = .4;
+  $('found').textContent = found.size === 3 ? 'you found all 3 secrets' : `secrets found: ${found.size} of 3`;
+  act('win');
+  ['endT', 'end1', 'end2', 'end3'].forEach((id, i) => $(id).textContent = WORDS.ending[i]);
+  $('end').hidden = false;
+  const cols = ['#d8433b', '#ffd166', '#2f7d62', '#ef6f53'];
+  for (let i = 0; i < 44; i++) {
+    const p = document.createElement('i');
+    p.className = 'petal';
+    p.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};--dx:${Math.random() * 160 - 80}px;animation-duration:${4 + Math.random() * 4}s;animation-delay:${Math.random() * 3}s`;
+    $('world').append(p);
+  }
+  await wait(3200);
+  $('again').hidden = false;
+};
+
+$('to').textContent = WORDS.title;
+$('env').onclick = open;
+$('again').onclick = () => location.reload();
+
+/* ---------- secrets ---------- */
+const found = new Set((store(session, 'ms-found') || '').split(',').filter(Boolean));
+const secret = async (name, face, ms) => {
+  found.add(name);
+  store(session, 'ms-found', [...found].join());
+  act(face);
+  speak(...WORDS.secrets[name]);
+  const mine = turn;
+  await wait(ms);
+  if (mine === turn && !over) act('hi');
+};
+cat.onclick = async () => {
+  if (!ready || over) return;
+  if (nextLine) return nextLine();
+  sfx.purr();
+  if (purrs >= WORDS.purrs.length) { purrs = 0; sfx.secret(); return secret('splodge', 'friend', 6000); }
+  act('purr');
+  speak('', WORDS.purrs[purrs++]);
+  const mine = turn;
+  await wait(2000);
+  if (mine === turn && !over) act('hi');
+};
+$('chim').onclick = async () => {
+  if (!ready || over) return;
+  nextLine = null;
+  trump();
+  const c = document.createElement('span');
+  c.className = 'pong';
+  c.innerHTML = '<svg viewBox="0 0 106 64"><path d="M20 56a18 18 0 0 1 2-36 26 26 0 0 1 48-4 20 20 0 0 1 14 40Z" fill="#9bc45c"/><path d="M34 34q8-8 16 0t16 0M40 46q6-6 12 0t12 0" fill="none" stroke="#5f8a2c" stroke-width="4" stroke-linecap="round"/></svg>';
+  $('chim').append(c);
+  c.animate([{ transform: 'translateY(0) scale(.2)', opacity: 0 }, { transform: 'translateY(-20px) scale(1)', opacity: 1, offset: .25 }, { transform: 'translate(-30px,-80px) scale(1.7)', opacity: 0 }], 3200).onfinish = () => c.remove();
+  if (!calm) $('house').animate([0, -2, 2, -2, 2, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 220, iterations: 5 });
+  secret('chimney', 'pong', 5000);
+};
+ham.onclick = async () => {
+  if (!ready || over || ham.classList.contains('gone')) return;
+  nextLine = null;
+  sfx.run();
+  ham.classList.add('gone');
+  if (!calm) {
+    const far = innerWidth / 2 + 160, hop = [0, -14, 0, -14, 0];
+    say.classList.remove('on'); turn++;
+    await cat.animate(hop.map((y, i) => ({ transform: `translate(${-far * i / 4}px,${y}px) rotate(${i % 2 ? -6 : 4}deg)` })), 650).finished;
+    act('ham');
+    await cat.animate([...hop, ...hop].map((y, i) => ({ transform: `translate(${far - far * 2 * i / 9}px,${y}px) rotate(${i % 2 ? -6 : 4}deg)` })), 1000).finished;
+    await cat.animate(hop.map((y, i) => ({ transform: `translate(${far - far * i / 4}px,${y}px) rotate(${i % 2 ? -6 : 4}deg)` })), 650).finished;
+  }
+  if (over) return;
+  await secret('hamster', 'ham', 6000);
+  ham.classList.remove('gone');
+};
+
+/* Splodge's eyes follow your finger */
+addEventListener('pointermove', e => {
+  const r = cat.getBoundingClientRect();
+  const dx = Math.max(-4, Math.min(4, (e.clientX - r.left - r.width / 2) / 30));
+  const dy = Math.max(-3, Math.min(4, (e.clientY - r.top - r.height / 2) / 40));
+  document.querySelectorAll('#puss .look').forEach(l => l.style.transform = `translate(${dx}px,${dy}px)`);
+});
+}
+</script>
+</body>
+</html>
