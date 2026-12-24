@@ -114,13 +114,16 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800;t
 #puss .m,#puss .arm{display:none}
 #puss .arm{transform-origin:142px 148px}
 #puss[data-mood=hi] .m-hi,#puss[data-mood=gym] .m-gym,#puss[data-mood=friend] .m-friend,#puss[data-mood=fed] .m-fed,#puss[data-mood=joke] .m-joke,#puss[data-mood=care] .m-care,
-#puss[data-mood=trip] .m-trip,#puss[data-mood=purr] .m-purr,#puss[data-mood=pong] .m-pong,#puss[data-mood=ham] .m-ham,#puss[data-mood=win] .m-win{display:block}
+#puss[data-mood=trip] .m-trip,#puss[data-mood=purr] .m-purr,#puss[data-mood=pong] .m-pong,#puss[data-mood=ham] .m-ham,#puss[data-mood=meow] .m-meow,#puss[data-mood=win] .m-win{display:block}
 #puss:is([data-mood=hi],[data-mood=gym],[data-mood=trip],[data-mood=win]) .arm{display:block}
 #puss[data-mood=hi] .arm{animation:wave .6s ease-in-out infinite alternate}
 #puss[data-mood=gym] .arm{animation:lift .8s ease-in-out infinite alternate}
 #puss[data-mood=trip] .arm{animation:cheers 1.2s ease-in-out infinite alternate}
 #puss[data-mood=win] .arm{animation:wave .4s ease-in-out infinite alternate}
 #puss[data-mood=joke]{animation:giggle .22s linear infinite alternate}
+#puss[data-mood=meow]{animation:howl 2.9s ease-in-out both}
+.gob{transform-origin:100px 104px}
+#puss[data-mood=meow] .gob{animation:gob 2.9s ease-in-out both}
 #puss[data-mood=purr]{animation:purr .12s linear infinite alternate}
 #puss[data-mood=win]{animation:dance .5s ease-in-out infinite alternate}
 .beat{transform-box:fill-box;transform-origin:center;animation:beat 1s ease-in-out infinite alternate}
@@ -157,6 +160,8 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800;t
 @keyframes lift{from{transform:rotate(26deg)}to{transform:rotate(-16deg)}}
 @keyframes cheers{from{transform:rotate(8deg)}to{transform:rotate(-6deg)}}
 @keyframes giggle{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(-4px) rotate(2deg)}}
+@keyframes howl{0%,100%{transform:none}18%,70%{transform:scale(.95,1.09) rotate(-3deg)}45%{transform:scale(.94,1.11) rotate(2deg)}}
+@keyframes gob{0%,100%{transform:scale(.5,.12)}18%{transform:scale(1.1,1)}60%{transform:scale(.9,1.12)}85%{transform:scale(.6,.6)}}
 @keyframes purr{from{transform:translateX(-.6px)}to{transform:translateX(.6px)}}
 @keyframes dance{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(-6px)}}
 @keyframes dangle{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
@@ -257,6 +262,7 @@ const WORDS = {
   title: 'merry christmas, mum and stuart',
   // splodge says these one after another, then waits for a window
   hello: [
+    { mood: 'meow',   title: 'meowwwwwwwwwwwww',       text: '' },
     { mood: 'hi',     title: 'alright, it’s splodge',  text: 'kyle got me back for christmas.' },
     { mood: 'friend', title: 'he made this for you both', text: 'it’s stuff he wanted to say thanks for.' },
     { mood: 'hi',     title: 'tap the windows',        text: 'there’s six of them.' },
@@ -273,7 +279,7 @@ const WORDS = {
   door: ['', 'do the windows first'],
   doorReady: ['', 'that’s all of them. try the door'],
   // one per tap on splodge. after the last one, his secret comes out
-  purrs: ['purr', 'left a bit', 'yeah there', 'keep going', 'missed this'],
+  purrs: ['meowwwwwwwwwwwww', 'purr', 'left a bit', 'yeah there', 'keep going', 'missed this'],
   secrets: {
     splodge: ['', 'i’m still the only family pet. hamster doesn’t count.'],
     chimney: ['stuart!', 'absolutely monstrous.'],
@@ -314,6 +320,7 @@ $('cat').innerHTML = `<svg id="puss" data-mood="hi" viewBox="0 0 200 220" aria-h
     ${mood('fed', happy + mouth + '<path d="M108 111q9 10 3 13-8 0-7-9Z" fill="#ef6f53"/>')}
     ${mood('joke win', happy + laugh)}
     ${mood('purr', face('M61 80q13 12 26 0M113 80q13 12 26 0') + mouth)}
+    ${mood('meow', face('M61 84q13-12 26 0M113 84q13-12 26 0') + '<g class="gob"><path d="M100 103c-13 0-17 9-16 19 1 9 8 14 16 14s15-5 16-14c1-10-3-19-16-19Z" fill="#1c3247"/><path d="M88 126c5-8 19-8 24 0-3 7-7 10-12 10s-9-3-12-10Z" fill="#ef6f53"/><path d="M90 105l4 8 4-9M102 104l4 9 4-8" fill="#fff"/></g>')}
     ${mood('pong', face('M62 72l22 10-22 10M138 72l-22 10 22 10') + '<path d="M86 113q7-8 14 0t14 0" fill="none" stroke="#1c3247" stroke-width="3.6" stroke-linecap="round"/><ellipse cx="60" cy="102" rx="9" ry="6" fill="#8fbf5a"/><ellipse cx="140" cy="102" rx="9" ry="6" fill="#8fbf5a"/>')}
     ${mood('ham', eyes + '<g class="dangle"><ellipse cx="100" cy="126" rx="32" ry="19" fill="#eeb06e"/><ellipse cx="100" cy="133" rx="20" ry="10" fill="#fffaf0"/><circle cx="126" cy="108" r="6" fill="#d98f4e"/><circle cx="121" cy="121" r="3.4" fill="#1c3247"/><path d="M131 124h5l-2 4Z" fill="#ef6f53"/><path d="M84 143v9M98 145v9M114 143v9" stroke="#ef9f98" stroke-width="5" stroke-linecap="round"/><path d="M88 110l5 9 5-9M102 110l5 9 5-9" fill="#fff"/></g>')}
     <g transform="translate(37 15) scale(.62)"><path d="M56 36C58 2 88-26 120-22c28 3 46 22 48 46-10-12-20-16-28-12q6 12 4 24Z" fill="#d8433b"/><path d="M120-22c28 3 46 22 48 46-10-12-20-16-28-12q6 12 4 24l-24-6q10-26 0-52Z" fill="#b5332e"/><path d="M52 41Q100 9 148 41" fill="none" stroke="${WHITE}" stroke-width="18" stroke-linecap="round"/><circle cx="166" cy="26" r="12" fill="${WHITE}"/></g>
@@ -364,6 +371,28 @@ const trump = () => { // stuart
   g.gain.linearRampToValueAtTime(.0001, t + 1.5);
   o.connect(f).connect(g).connect(master); o.start(t); o.stop(t + 1.55);
   hiss(0, 1.3, .12, 500, 'lowpass');
+};
+const meow = () => { // splodge: very deep, very long. a buzzy voice through a mouth that goes m-ee-ow
+  if (!ac) return;
+  const t = ac.currentTime + .05, len = 2.8, o = ac.createOscillator(), out = ac.createGain(), lfo = ac.createOscillator(), wob = ac.createGain();
+  const curve = (p, pts) => pts.forEach(([at, v], i) => i ? p.linearRampToValueAtTime(v, t + at) : p.setValueAtTime(v, t + at));
+  o.type = 'sawtooth';
+  curve(o.frequency, [[0, 125], [.45, 205], [1, 190], [1.9, 150], [len, 88]]);
+  lfo.frequency.value = 6; wob.gain.value = 5;
+  lfo.connect(wob).connect(o.frequency);
+  curve(out.gain, [[0, .0001], [.2, .35], [.55, 1], [1.9, .85], [len, .0001]]);
+  for (const [pts, q, vol] of [
+    [[[0, 260], [.5, 480], [1.1, 760], [2, 560], [len, 320]], 5, 1],
+    [[[0, 900], [.5, 2000], [1.1, 1350], [2, 900], [len, 650]], 7, .75],
+    [[[0, 2400], [1.1, 2700], [len, 2300]], 8, .22],
+  ]) {
+    const f = ac.createBiquadFilter(), g = ac.createGain();
+    f.type = 'bandpass'; f.Q.value = q; g.gain.value = vol;
+    curve(f.frequency, pts);
+    o.connect(f).connect(g).connect(out);
+  }
+  out.connect(master);
+  [o, lfo].forEach(n => { n.start(t); n.stop(t + len + .05); });
 };
 const SCALE = [72, 74, 77, 79, 81, 84];
 const sfx = {
@@ -478,10 +507,11 @@ let nextLine = null; // tapping splodge during the intro skips ahead
 const intro = async () => {
   for (const [k, line] of WORDS.hello.entries()) {
     act(line.mood);
+    if (line.mood === 'meow') meow();
     speak(line.title, line.text);
     const mine = turn;
     if (k === WORDS.hello.length - 1) return;
-    await Promise.race([wait(3800), new Promise(r => nextLine = r)]);
+    await Promise.race([wait(line.mood === 'meow' ? 3200 : 3800), new Promise(r => nextLine = r)]);
     nextLine = null;
     if (mine !== turn || over) return;
   }
@@ -574,12 +604,13 @@ const secret = async (name, face, ms) => {
 cat.onclick = async () => {
   if (!ready || over) return;
   if (nextLine) return nextLine();
-  sfx.purr();
+  const loud = purrs === 0;
+  loud ? meow() : sfx.purr();
   if (purrs >= WORDS.purrs.length) { purrs = 0; sfx.secret(); return secret('splodge', 'friend', 6000); }
-  act('purr');
-  speak('', WORDS.purrs[purrs++]);
+  act(loud ? 'meow' : 'purr');
+  speak(...(loud ? [WORDS.purrs[purrs++], ''] : ['', WORDS.purrs[purrs++]]));
   const mine = turn;
-  await wait(2000);
+  await wait(loud ? 3000 : 2000);
   if (mine === turn && !over) act('hi');
 };
 $('chim').onclick = async () => {
