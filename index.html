@@ -81,15 +81,16 @@ h1{margin:0;font-size:clamp(33px,10.3vw,52px);line-height:1.05;font-weight:800;t
 .bulb{opacity:calc(.75 + var(--p)*.25);transition:opacity 1s}
 .bulb circle{animation:glint 1.1s infinite alternate}
 .win{width:16.6%;aspect-ratio:60/54;transform:translate(-50%,-50%)}
-.win::before{content:"";position:absolute;inset:-7px}
+.win::before{content:"";position:absolute;inset:-3px}
 .win svg{width:100%;height:100%}
 .win .glow,.win .lit{opacity:0;transition:opacity .6s}
-.win .toy{transform:scale(0);transform-box:fill-box;transform-origin:center;transition:transform .5s .15s cubic-bezier(.3,1.8,.5,1)}
+.win text{font-family:inherit}
+.win .toy{transform:translateY(46px);transition:transform .5s .15s cubic-bezier(.3,1.8,.5,1)}
 .win.on .glow,.win.on .lit{opacity:1}
 .win.on .toy{transform:none}
 .win .tease{opacity:0;animation:tease 3s infinite}
 .win.on .tease{display:none}
-#door{left:50%;top:69.5%;width:17.8%;height:26.6%;transform:translateX(-50%)}
+#door{left:50%;top:71%;width:17.4%;height:25.2%;transform:translateX(-50%)}
 #door svg{width:100%;height:100%}
 #leaf{transform-origin:4px 0;transition:transform .9s cubic-bezier(.4,0,.2,1)}
 .enter #leaf{transform:scaleX(.18) skewY(8deg)}
@@ -290,7 +291,7 @@ const WORDS = {
     { mood: 'care',   title: 'stuart',         text: 'you look after my mum very well. thanks for that.' },
     { mood: 'joke',   title: 'stuart',         text: 'you tell some banging jokes.' },
     { mood: 'fed',    title: 'mum',            text: 'thanks for keeping me fed and a roof over my head.' },
-    { mood: 'trip',   title: 'mum and stuart', text: 'prague, kraków, and the pub every other day.' },
+    { mood: 'trip',   title: 'mum and stuart', text: 'you’ve done prague and kraków, and you’re still down the pub every other day.' },
   ],
   door: ['', 'do the windows first'],
   doorReady: ['', 'that’s all of them. try the door'],
@@ -464,27 +465,44 @@ $('mute').onclick = () => {
 document.addEventListener('visibilitychange', () => ac && (document.hidden ? ac.suspend() : ac.resume()));
 
 /* ---------- windows ---------- */
-const heart = (c, x = 0, k = .3, y = 1) => `<path d="${HEART}" fill="${c}" transform="translate(${x} ${y}) scale(${k})"/>`;
-const PANES = [ // left %, top % of the house, what's inside
-  [50, 30.2, heart('#d8433b', 0, .5, 2)],
-  [23.3, 54.4, '<path d="M-14 0h28" stroke="#5d7386" stroke-width="5"/><rect x="-18" y="-10" width="7" height="20" rx="3" fill="#d8433b"/><rect x="11" y="-10" width="7" height="20" rx="3" fill="#d8433b"/>'],
-  [50, 54.4, heart('#d8433b', -7, .34, -1) + heart('#ff7fa8', 8, .3, 5)],
-  [76.7, 54.4, '<path d="M-13-12h26a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H0l-8 7V8h-5a5 5 0 0 1-5-5V-7a5 5 0 0 1 5-5Z" fill="#fffaf0"/><path d="M-8-5q3-4 6 0M3-5q3-4 6 0" fill="none" stroke="#1c3247" stroke-width="2.4" stroke-linecap="round"/><path d="M-6-1H7Q6 6 .5 6T-6-1Z" fill="#d8433b"/>'],
-  [23.3, 80.5, '<path d="M-7-8q-4-4 0-8M4-8q-4-4 0-8" fill="none" stroke="#fffaf0" stroke-width="2.6" stroke-linecap="round"/><path d="M-13 1Q0-13 13 1Z" fill="#a8693f"/><path d="M-17 1h34q-1 13-11 13H-6Q-16 14-17 1Z" fill="#3a86c8"/>'],
-  [76.7, 80.5, ['-9', '9'].map((x, i) => `<g transform="translate(${x} 1) rotate(${i ? -10 : 10})"><path d="M-6-8H6L5 12H-5Z" fill="#c9762b"/><path d="M-7.500-7q0-6 5-5 3-4 6 0 5-1 4 5Z" fill="#fffaf0"/></g>`).join('')],
+/* people seen through a lit window: mum has the long hair, stuart's in blue, kyle's in green */
+const person = (x, y, coat, hair) => `${hair ? `<path d="M${x - 8.5} ${y + 10}Q${x - 9} ${y - 8} ${x} ${y - 8}T${x + 8.5} ${y + 10}Z" fill="#3b2633"/>` : ''}
+  <path d="M${x - 9} 60V${y + 15}q0-8 9-8t9 8V60Z" fill="${coat}"/><circle cx="${x}" cy="${y}" r="6.8" fill="#3b2633"/>
+  <path d="M${x - 7} ${y - 3}Q${x - 4} ${y - 13} ${x + 7} ${y - 11}L${x + 7} ${y - 3}Z" fill="#d8433b"/><path d="M${x - 7} ${y - 3}h14" stroke="#fffaf0" stroke-width="3.6" stroke-linecap="round"/><circle cx="${x + 8}" cy="${y - 10.5}" r="2.4" fill="#fffaf0"/>`;
+const MUM = '#a8355a', STU = '#2c5a94', KYLE = '#2f7d62';
+const mum = (x, y) => person(x, y, MUM, true), stu = (x, y) => person(x, y, STU), kyle = (x, y) => person(x, y, KYLE);
+const limb = (d, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+const pint = (x, y, a) => `<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-4.5-6h9l-1 13h-7Z" fill="#c9762b"/><path d="M-5-5q-1-5 3-4 2-3 4 0 4-1 3 4Z" fill="#fffaf0"/></g>`;
+const PANES = [ // left %, top %, width % of the house, what's going on inside
+  // best friends: kyle and mum having a hug
+  [50, 30.4, 18.5, `<g transform="translate(29 12) scale(.2)"><path class="beat" d="${HEART}" fill="#d8433b"/></g>${mum(21, 28)}${kyle(38, 26)}${limb('M15 41Q27 48 39 42', MUM)}${limb('M45 40Q36 38 23 44', KYLE)}`],
+  // the gym: kyle lifting, mum cheering him on
+  [23.3, 56.5, 21.5, `<path d="M5 45h50v5H5z" fill="#8fa6b8"/>${mum(14, 31)}${limb('M20 45l5-9', MUM)}${kyle(38, 29)}${limb('M31 42 32 16M45 42l-1-26', KYLE)}
+    <path d="M23 14h30" stroke="#5d7386" stroke-width="3"/><path d="M25 9.5v9M51 9.5v9" stroke="#1c3247" stroke-width="5.5" stroke-linecap="round"/>`],
+  // stuart looking after mum: feet up, he's bringing her a brew
+  [50, 56.5, 21.5, `<rect x="6" y="21" width="28" height="34" rx="8" fill="#c9762b"/>${mum(20, 27)}<path d="M5 41q14-5 28 0v12H5Z" fill="#7fb3d6"/><path d="M12 40v12M20 39v13M28 40v12" stroke="#fffaf0" stroke-width="2"/>
+    ${stu(45, 22)}${limb('M39 35 34 34', STU)}<path d="M25 28h9v8q0 3-3 3h-3q-3 0-3-3Z" fill="#fffaf0"/><path d="M28 24q-2-3 0-6M32 24q-2-3 0-6" fill="none" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round"/>`],
+  // stuart telling a joke, mum laughing
+  [76.7, 56.5, 21.5, `${stu(15, 28)}${limb('M21 42l7-8', STU)}<path d="M27 6h21a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4h-4l-4 4-2-4H27a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4Z" fill="#fffaf0"/>
+    <text x="37.5" y="17.5" text-anchor="middle" font-size="9.5" font-weight="800" fill="#d8433b">ha ha</text>${mum(42, 38)}`],
+  // mum dishing up a roast for kyle
+  [23.3, 81.2, 21.5, `${mum(17, 24)}${kyle(44, 26)}<path d="M5 41h50v10H5z" fill="#8a5a3c"/><path d="M5 41h50v3H5z" fill="#a8693f"/><ellipse cx="30" cy="40" rx="14" ry="3.5" fill="#fffaf0"/>
+    <path d="M20 39q1-11 11-11 9 0 9 11Z" fill="#b8652f"/><path d="M38 33l6-5" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/><circle cx="21" cy="38" r="2.4" fill="#7fbf4a"/><circle cx="25" cy="39" r="2.4" fill="#ff9a3d"/><path d="M27 24q-2-3 0-6M33 24q-2-3 0-6" fill="none" stroke="#fffaf0" stroke-width="1.8" stroke-linecap="round"/>`],
+  // the two of them having a pint, prague behind them
+  [76.7, 81.2, 21.5, `<path d="M5 34V24h4l2-9 2 9h5V20l3-11 3 11v6h11v-6l3-11 3 11v4h5l2-9 2 9h5v10Z" fill="#f0a94b"/>${mum(16, 29)}${stu(44, 27)}${limb('M23 43l3-9', MUM)}${limb('M37 41l-3-7', STU)}${pint(25.5, 27, 10)}${pint(34.5, 27, -10)}<path d="M5 45h50v6H5z" fill="#8a5a3c"/>`],
 ];
-const wins = PANES.map(([x, y, toy], i) => {
+const wins = PANES.map(([x, y, wide, toy], i) => {
   const b = document.createElement('button');
   b.className = 'win';
   b.tabIndex = -1;
   b.setAttribute('aria-label', `Window ${i + 1} of ${PANES.length}`);
-  b.style.cssText = `left:${x}%;top:${y}%`;
+  b.style.cssText = `left:${x}%;top:${y}%;width:${wide}%`;
   b.innerHTML = `<svg viewBox="0 0 60 54" aria-hidden="true">
     <g class="glow" fill="#ffd166"><rect x="-13" y="-13" width="86" height="80" rx="24" opacity=".16"/><rect x="-6" y="-6" width="72" height="66" rx="14" opacity=".24"/></g>
     <rect width="60" height="54" rx="6" fill="#fffaf0"/><rect x="5" y="5" width="50" height="44" rx="3" fill="#31456b"/><path d="M10 26 28 8M10 36 38 8" stroke="#4d6592" stroke-width="4" stroke-linecap="round"/>
     <rect class="tease" x="5" y="5" width="50" height="44" rx="3" fill="#ffd166" style="animation-delay:-${i * .5}s"/>
     <path d="M30 5v44M5 27h50" stroke="#fffaf0" stroke-width="4"/>
-    <g class="lit"><rect x="5" y="5" width="50" height="44" rx="3" fill="#ffd166"/><path d="M5 5h13q-1 20-13 26ZM55 5H42q1 20 13 26Z" fill="#fff0c4"/><g transform="translate(30 27)"><g class="toy">${toy}</g></g></g>
+    <g class="lit"><rect x="5" y="5" width="50" height="44" rx="3" fill="#ffd166"/><path d="M5 5h50v24H5z" fill="#ffdf94"/><svg x="5" y="5" width="50" height="44" viewBox="5 5 50 44" style="overflow:hidden;width:50px;height:44px"><g class="toy">${toy}</g></svg></g>
     <path d="M-3 51q8-7 16-3 9-5 17 0 9-5 17 0 9-4 16 3 1 7-6 7H3q-7 0-6-7Z" fill="#fffaf0"/></svg>`;
   b.onclick = () => tap(i);
   $('house').append(b);
